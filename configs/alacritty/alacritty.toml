@@ -5,7 +5,7 @@
 # import = ["~/.config/alacritty/themes/one_dark.toml"]
 
 # Shell configuration
-[shell]
+[terminal.shell]
 program = "/usr/local/bin/fish"
 args = ["-l"]
 
@@ -132,6 +132,8 @@ unfocused_hollow = true
 animation = "EaseOutExpo"
 duration = 0
 color = "#ffffff"
+
+[terminal]
 
 # Background opacity (not supported in this Alacritty version)
 # [background_opacity]
