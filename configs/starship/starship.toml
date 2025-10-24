@@ -1,136 +1,134 @@
-# Get editor completions based on the config schema
-"$schema" = 'https://starship.rs/config-schema.json'
+format = """
+[╭](fg:current_line)\
+$os\
+$directory\
+$git_branch\
+$git_status\
+$fill\
+$nodejs\
+$bun\
+$deno\
+$aws\
+$cmd_duration\
+$shell\
+$time\
+$username\
+$line_break\
+$character\
+"""
 
-# Inserts a blank line between shell prompts
+palette = 'dracula'
 add_newline = true
 
-# Replace the "❯" symbol in the prompt with "➜"
-[character]
-success_symbol = "[➜](bold green)"
-error_symbol = "[➜](bold red)"
+[palettes.dracula]
+foreground = '#F8F8F2'
+background = '#282A36'
+current_line = '#44475A'
+primary = '#1E1F29'
+box = '#44475A'
+blue = '#6272A4'
+cyan = '#8BE9FD'
+green = '#50FA7B'
+orange = '#FFB86C'
+pink = '#FF79C6'
+purple = '#BD93F9'
+red = '#FF5555'
+yellow = '#F1FA8C'
 
-# Disable the package module, hiding it from the prompt completely
-[package]
-disabled = true
-
-# OS
 [os]
+format = '(fg:current_line)[](fg:red)[$symbol ](fg:primary bg:red)[](fg:red)'
 disabled = false
-style = "bold blue"
 
 [os.symbols]
-Windows = "󰍲 "
-Ubuntu = "󰕈 "
-SUSE = "󰖚 "
-Raspbian = "󰐆 "
-Manjaro = "󰣨 "
-Macos = "󰀵 "
-Linux = "󰌽 "
-Gentoo = "󰣨 "
-Fedora = "󰣛 "
-Alpine = "󰞅 "
-Amazon = "󰓩 "
-Android = "󰀲 "
-Arch = "󰣇 "
-Artix = "󰣇 "
-CentOS = "󰞅 "
-Debian = "󰣚 "
-Redhat = "󰞅 "
-"RedHatEnterprise" = "󰞅 "
+Alpine = '󰞅 '
+Amazon = '󰓩 '
+Android = '󰀲 '
+Arch = '󰣇 '
+CentOS = '󰞅 '
+Debian = '󰣚 '
+EndeavourOS = '󰣇 '
+Fedora = '󰣛 '
+FreeBSD = '󰞅 '
+Garuda = '󰣇 '
+Gentoo = '󰣨 '
+Linux = '󰌽 '
+Macos = '󰀵 '
+Manjaro = '󰣨 '
+Mariner = '󰞅 '
+Mint = '󰣚 '
+NetBSD = '󰞅 '
+NixOS = '󰞅 '
+OpenBSD = '󰞅 '
+OpenCloudOS = '󰞅 '
+openEuler = '󰞅 '
+openSUSE = '󰖚 '
+OracleLinux = '⊂⊃'
+Pop = '󰣚 '
+Raspbian = '󰐆 '
+Redhat = '󰞅 '
+RedHatEnterprise = '󰞅 '
+Solus = '󰞅 '
+SUSE = '󰖚 '
+Ubuntu = '󰕈 '
+Unknown = '󰞅 '
+Windows = '󰍲 '
 
-# Directory
 [directory]
-style = "cyan bold"
-truncation_length = 3
-truncation_symbol = "…/"
-read_only = " 󰌾"
-read_only_style = "red"
+format = '[─](fg:current_line)[](fg:pink)[ ](fg:primary bg:pink)[](fg:pink bg:box)[ $read_only$truncation_symbol$path](fg:foreground bg:box)[](fg:box)'
 home_symbol = "󰋜 ~/"
+truncation_symbol = ' '
+truncation_length = 2
+read_only = ' 󰌾'
+read_only_style = ''
 
-[directory.substitutions]
-Documents = "󰈙 "
-Downloads = "󰇚 "
-Music = "󰝚 "
-Pictures = "󰉄 "
-Developer = "󰲋 "
-
-# Git Branch
 [git_branch]
-symbol = "󰘥 "
-style = "bold yellow"
+format = '[─](fg:current_line)[](fg:green)[$symbol](fg:primary bg:green)[](fg:green bg:box)[ $branch](fg:foreground bg:box)'
+symbol = '󰘥 '
 
-# Git Status
 [git_status]
-style = "bold red"
-format = "([\\[$all_status$ahead_behind\\]](bold red) )"
-conflicted = "🏳"
-ahead = "🏎💨"
-behind = "😰"
-diverged = "😵"
-up_to_date = "✓"
-untracked = "🤷"
-stashed = "📦"
-modified = "📝"
-staged = "📁"
-renamed = "🏷"
-deleted = "🗑"
+format = '[( $all_status)](fg:foreground bg:box)[](fg:box)'
 
-# Node.js
 [nodejs]
-symbol = "󰎙 "
-style = "bold green"
-format = "via [$symbol($version )]($style)"
+format = '[─](fg:current_line)[](fg:green)[$symbol](fg:primary bg:green)[](fg:green bg:box)[ $version](fg:foreground bg:box)[](fg:box)'
+symbol = '󰎙 '
+detect_files = ["package.json", ".node-version", "!bunfig.toml", "!bun.lockb"]
 
-# Bun
 [bun]
-symbol = "󰖳 "
-style = "bold green"
-format = "via [$symbol($version )]($style)"
+format = '[─](fg:current_line)[](fg:green)[$symbol](fg:primary bg:green)[](fg:green bg:box)[ $version](fg:foreground bg:box)[](fg:box)'
+symbol = '󰖳 '
 
-# Deno
 [deno]
-symbol = "󰢹 "
-style = "bold red"
-format = "via [$symbol($version )]($style)"
+format = '[─](fg:current_line)[](fg:green)[$symbol](fg:primary bg:green)[](fg:green bg:box)[ $version](fg:foreground bg:box)[](fg:box)'
+symbol = '󰢹 '
 
-# AWS
 [aws]
-symbol = "󰸣 "
-style = "bold yellow"
-format = "on [$symbol($profile)(\\($region\\))]($style) "
+format = '[─](fg:current_line)[](fg:purple)[$symbol](fg:primary bg:purple)[](fg:purple bg:box)[ $profile](fg:foreground bg:box)[](fg:box)'
+symbol = '󰸣 '
 
-# CMD Duration
+[fill]
+symbol = '─'
+style = 'fg:current_line'
+
 [cmd_duration]
-min_time = 2000
-format = "took [$duration](bold yellow)"
+min_time = 500
+format = '[─](fg:current_line)[](fg:orange)[ ](fg:primary bg:orange)[](fg:orange bg:box)[ $duration ](fg:foreground bg:box)[](fg:box)'
 
-# Shell
 [shell]
-fish_indicator = "󰈺 "
-bash_indicator = "󰀱 "
-zsh_indicator = "󰀱 "
-powershell_indicator = "󰗵 "
-pwsh_indicator = "󰗵 "
-ion_indicator = "󰗵 "
-elvish_indicator = "󰗵 "
-xonsh_indicator = "󰗵 "
-cmd_indicator = "󰗵 "
-nu_indicator = "󰗵 "
-unknown_indicator = "󰗵 "
+format = '[─](fg:current_line)[](fg:blue)[ ](fg:primary bg:blue)[](fg:blue bg:box)[ $indicator](fg:foreground bg:box)[](fg:box)'
+disabled = false
 
-# Time
 [time]
+format = '[─](fg:current_line)[](fg:purple)[ ](fg:primary bg:purple)[](fg:purple bg:box)[ $time](fg:foreground bg:box)[](fg:box)'
+time_format = '%H:%M'
 disabled = false
-format = "🕙 [$time]($style) "
-time_format = "%T"
-style = "bold yellow"
 
-# Username
 [username]
+format = '[─](fg:current_line)[](fg:yellow)[ ](fg:primary bg:yellow)[](fg:yellow bg:box)[ $user](fg:foreground bg:box)[](fg:box) '
 show_always = true
-style_user = "bold blue"
-style_root = "bold red"
-format = "[$user]($style) "
-disabled = false
 
-# Character
+[character]
+format = """
+[│](fg:current_line)
+[╰─$symbol](fg:current_line) """
+success_symbol = '[](fg:bold green)'
+error_symbol = '[](fg:bold red)'
