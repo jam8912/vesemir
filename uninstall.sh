@@ -253,6 +253,12 @@ remove_homebrew_packages() {
         return 0
     fi
     
+    # Check if Homebrew is working properly
+    if ! timeout 10s brew --version &> /dev/null; then
+        log_warning "Homebrew appears to be broken or unresponsive, skipping package removal"
+        return 0
+    fi
+    
     local packages=(
         "cmake" "gettext" "libtool" "autoconf" "automake" "pkg-config"
         "unzip" "curl" "git" "ninja" "python" "node" "ripgrep" "fd"
@@ -261,17 +267,56 @@ remove_homebrew_packages() {
         "font-fira-code-nerd-font" "font-hack-nerd-font" "font-jetbrains-mono-nerd-font"
     )
     
+    # Special handling for Starship to avoid the common issue
+    log_info "Checking for Starship installation..."
+    if command -v starship &> /dev/null; then
+        log_info "Starship found, will attempt removal"
+    else
+        log_info "Starship not found in PATH, checking Homebrew installation"
+    fi
+    
     local removed_packages=()
     local failed_packages=()
+    local max_attempts=3
+    local attempt=0
     
     for package in "${packages[@]}"; do
-        if brew list "$package" &> /dev/null; then
+        attempt=0
+        # Use a more robust check that doesn't fail on missing packages
+        if timeout 10s brew list "$package" &> /dev/null 2>&1; then
             log_info "Removing $package..."
-            if brew uninstall --ignore-dependencies "$package" 2>/dev/null; then
-                removed_packages+=("$package")
-            else
-                failed_packages+=("$package")
-            fi
+            
+            # Retry mechanism for problematic packages
+            while [[ $attempt -lt $max_attempts ]]; do
+                attempt=$((attempt + 1))
+                log_info "Attempt $attempt/$max_attempts for $package"
+                
+                # Temporarily disable set -e for this command
+                set +e
+                # Use a more aggressive timeout and force flag for problematic packages
+                local uninstall_cmd="brew uninstall --ignore-dependencies"
+                if [[ "$package" == "starship" ]]; then
+                    # Special handling for Starship which can get stuck
+                    uninstall_cmd="brew uninstall --force --ignore-dependencies"
+                fi
+                
+                if timeout 30s $uninstall_cmd "$package" &> /dev/null; then
+                    removed_packages+=("$package")
+                    log_success "Successfully removed $package"
+                    break
+                else
+                    if [[ $attempt -eq $max_attempts ]]; then
+                        failed_packages+=("$package")
+                        log_warning "Failed to remove $package after $max_attempts attempts"
+                    else
+                        log_warning "Attempt $attempt failed for $package, retrying..."
+                        sleep 2
+                    fi
+                fi
+                set -e
+            done
+        else
+            log_info "Package $package not installed, skipping"
         fi
     done
     
