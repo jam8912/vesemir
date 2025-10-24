@@ -4,6 +4,15 @@
 # Import additional configuration files
 # import = ["~/.config/alacritty/themes/one_dark.toml"]
 
+# Shell configuration
+[shell]
+program = "/usr/local/bin/fish"
+args = ["-l"]
+
+# Environment variables
+[env]
+TERM = "xterm-256color"
+
 # Window configuration
 [window]
 # Window dimensions
