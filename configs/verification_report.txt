@@ -1,5 +1,5 @@
 Vesemir - Verification Report
-Generated: Fri Oct 24 20:48:48 IST 2025
+Generated: Fri Oct 24 21:01:49 IST 2025
 ==========================================
 
 Neovim Version:
@@ -9,13 +9,13 @@ Configuration Location:
 /Users/anantraina/.config/nvim
 
 Dependencies:
-Git: git version 2.50.1 (Apple Git-155)
-Python: Python 3.9.6
+Git: git version 2.51.1
+Python: Python 3.14.0
 Node: v24.10.0
 
 Optional Tools:
-Ripgrep: 
-FD: Not installed
-Bat: Not installed
-FZF: Not installed
-Tree: Not installed
+Ripgrep: ripgrep 15.1.0
+FD: fd 10.3.0
+Bat: bat 0.26.0
+FZF: 0.66.0 (brew)
+Tree: tree v2.2.1 © 1996 - 2024 by Steve Baker, Thomas Moore, Francesc Rocher, Florian Sesser, Kyosuke Tokoro
