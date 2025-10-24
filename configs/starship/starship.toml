@@ -1,6 +1,7 @@
 # =============================================================================
 # Vesemir Starship Configuration
 # A modern, developer-focused shell prompt configuration
+# Based on Tokyo Night theme with Nerd Font symbols and powerline connectors
 # =============================================================================
 
 # Get editor completions based on the config schema
@@ -13,33 +14,203 @@
 # Add newline before prompt
 add_newline = true
 
-# Use custom format
+# Use Tokyo Night inspired format with powerline connectors
 format = """
-$username\
-$hostname\
-$shlvl\
+[░▒▓](#a3aed2)\
+[  ](bg:#a3aed2 fg:#090c0c)\
+[](bg:#769ff0 fg:#a3aed2)\
 $directory\
+[](fg:#769ff0 bg:#394260)\
 $git_branch\
-$git_state\
 $git_status\
-$git_metrics\
-$docker_context\
-$package\
+[](fg:#394260 bg:#212736)\
 $nodejs\
-$python\
 $rust\
 $golang\
+$python\
 $java\
 $php\
-$ruby\
 $lua\
 $c\
-$nix_shell\
-$conda\
-$memory_usage\
+$cpp\
+[](fg:#212736 bg:#1d2230)\
+$time\
+[ ](fg:#1d2230)\
 $cmd_duration\
 $line_break\
 $character"""
+
+# =============================================================================
+# Directory
+# =============================================================================
+
+[directory]
+style = "fg:#e3e5e5 bg:#769ff0"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " "
+
+[directory.substitutions]
+"Documents" = " "
+"Downloads" = " "
+"Music" = " "
+"Pictures" = " "
+"Developer" = " "
+"dev" = " "
+"Projects" = " "
+"vesemir" = " "
+
+# =============================================================================
+# Git Branch
+# =============================================================================
+
+[git_branch]
+symbol = ""
+style = "bg:#394260"
+format = '[[ $symbol $branch ](fg:#769ff0 bg:#394260)]($style)'
+
+# =============================================================================
+# Git Status
+# =============================================================================
+
+[git_status]
+style = "bg:#394260"
+format = '[[($all_status$ahead_behind )](fg:#769ff0 bg:#394260)]($style)'
+conflicted = "🏳"
+ahead = "🏃💨"
+behind = " "
+diverged = "🏃💨 "
+up_to_date = " "
+untracked = "🤷"
+stashed = "📦"
+modified = "📝"
+staged = " "
+renamed = "👅"
+deleted = "🗑"
+
+# =============================================================================
+# Git State
+# =============================================================================
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = "bright-black"
+rebase = "REBASING"
+merge = "MERGING"
+revert = "REVERTING"
+cherry_pick = "CHERRY-PICKING"
+bisect = "BISECTING"
+am = "AM"
+am_or_rebase = "AM/REBASE"
+
+# =============================================================================
+# Git Commit
+# =============================================================================
+
+[git_commit]
+commit_hash_length = 7
+tag_symbol = "🏷 "
+format = '[\($hash$tag\)](fg:#769ff0) '
+disabled = false
+only_detached = false
+tag_disabled = false
+
+# =============================================================================
+# Language Modules
+# =============================================================================
+
+[nodejs]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["js", "mjs", "cjs", "ts", "tsx", "jsx"]
+detect_files = ["package.json", "node_modules"]
+detect_folders = ["node_modules"]
+
+[rust]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["rs"]
+detect_files = ["Cargo.toml", "Cargo.lock"]
+
+[golang]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["go"]
+detect_files = ["go.mod", "go.sum", "Gopkg.toml", "Gopkg.lock", "glide.yaml", "glide.lock"]
+
+[python]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["py", "pyc", "pyo", "pyd", "pyi", "pyw", "pyz"]
+detect_files = ["requirements.txt", "pyproject.toml", "poetry.lock", "Pipfile", "tox.ini", "setup.py", "setup.cfg", "conda.yml", "environment.yml", "MANIFEST.in"]
+detect_folders = [".venv", "venv", "env", ".env"]
+
+[java]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["java", "class", "jar", "gradle", "clj", "cljc"]
+detect_files = ["pom.xml", "build.gradle", "settings.gradle", "build.gradle.kts", "settings.gradle.kts"]
+
+[php]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["php", "phtml", "php3", "php4", "php5", "php7", "phps", "php-s", "pht", "phtml"]
+detect_files = ["composer.json", "composer.lock", ".php-version", "artisan", "webpack.mix.js", "package.json"]
+
+[lua]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["lua"]
+detect_files = [".lua-version", "lua"]
+
+[c]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["c", "h"]
+detect_files = ["Makefile", "CMakeLists.txt", "configure.ac", "configure.in", "config.h.in", "meson.build", "SConstruct", "Kconfig"]
+
+[cpp]
+symbol = ""
+style = "bg:#212736"
+format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+detect_extensions = ["cpp", "cc", "cxx", "c++", "hpp", "hh", "hxx", "h++"]
+detect_files = ["vcpkg.json", "CmakeLists.txt", "CMakeCache.txt"]
+
+# =============================================================================
+# Time
+# =============================================================================
+
+[time]
+format = '[ $time ](fg:#769ff0 bg:#1d2230)'
+time_format = '%H:%M:%S'
+disabled = false
+
+# =============================================================================
+# Command Duration
+# =============================================================================
+
+[cmd_duration]
+min_time = 2_000
+format = '[ $duration ](fg:#769ff0) '
+style = "yellow"
+
+# =============================================================================
+# Character
+# =============================================================================
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold green)'
 
 # =============================================================================
 # Username
@@ -50,115 +221,27 @@ style_user = "blue bold"
 style_root = "red bold"
 format = "[$user]($style) "
 disabled = false
-show_always = true
+show_always = false
 
 # =============================================================================
 # Hostname
 # =============================================================================
 
 [hostname]
-ssh_only = false
-format = "on [$hostname](bold blue) "
+ssh_only = true
+format = "[$hostname](bold blue) "
 disabled = false
 
 # =============================================================================
-# Shell Level
+# Memory Usage
 # =============================================================================
 
-[shlvl]
-disabled = false
-symbol = "↕️  "
-style = "bold yellow"
-format = "[$symbol$shlvl]($style) "
-threshold = 2
-
-# =============================================================================
-# Directory
-# =============================================================================
-
-[directory]
-style = "cyan bold"
-format = "[$path]($style)[$read_only]($read_only_style) "
-truncation_length = 3
-truncation_symbol = "…/"
-read_only = " 󰌾"
-read_only_style = "red"
-home_symbol = "~"
-
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Music" = "󰝚 "
-"Pictures" = " "
-"Developer" = "󰲋 "
-
-# =============================================================================
-# Git Branch
-# =============================================================================
-
-[git_branch]
-symbol = " "
-style = "bold purple"
-format = "on [$symbol$branch]($style) "
-truncation_length = 20
-truncation_symbol = "…"
-
-# =============================================================================
-# Git State
-# =============================================================================
-
-[git_state]
-format = '\([$state( $progress_current of $progress_total)]($style)\) '
-style = "bold yellow"
-cherry_pick = "🍒 PICKING"
-disabled = false
-rebase = "REBASING"
-merge = "MERGING"
-revert = "REVERTING"
-bisect = "BISECTING"
-am = "AM/REBASE"
-am_or_rebase = "AM/REBASE"
-# progress_divider = "/"  # Deprecated key
-# up_to_date = ""  # Deprecated key
-
-# =============================================================================
-# Git Status
-# =============================================================================
-
-[git_status]
-format = "([\\[$all_status$ahead_behind\\]]($style) )"
-style = "bold red"
-conflicted = "🏳"
-ahead = "🏃💨"
-behind = " "
-diverged = "🏃💨 "
-untracked = " "
-stashed = "📦"
-modified = " "
-staged = " "
-renamed = " "
-deleted = " "
-typechanged = " "
-
-# =============================================================================
-# Git Metrics
-# =============================================================================
-
-[git_metrics]
-disabled = false
-added_style = "bold blue"
-deleted_style = "bold red"
-format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
-
-# =============================================================================
-# Docker Context
-# =============================================================================
-
-[docker_context]
-symbol = "🐳 "
-style = "blue bold"
-format = "on [$symbol$context]($style) "
-disabled = false
+[memory_usage]
+disabled = true
+threshold = 70
+symbol = "🐏 "
+format = "via $symbol [${ram}( | ${swap})]($style) "
+style = "bold dimmed red"
 
 # =============================================================================
 # Package
@@ -166,132 +249,19 @@ disabled = false
 
 [package]
 symbol = "📦 "
-style = "208 bold"
-format = "is [$symbol$version]($style) "
+format = "via [$symbol$version]($style) "
+style = "208"
 disabled = false
 
 # =============================================================================
-# Node.js
+# Docker Context
 # =============================================================================
 
-[nodejs]
-symbol = " "
-style = "bold green"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["js", "mjs", "node", "ts", "tsx", "jsx"]
-detect_files = ["package.json", ".node-version", ".nvmrc"]
-detect_folders = ["node_modules"]
-
-# =============================================================================
-# Python
-# =============================================================================
-
-[python]
-symbol = "🐍 "
-style = "bold yellow"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["py"]
-detect_files = ["requirements.txt", "pyproject.toml", "Pipfile", "tox.ini", "setup.py", "__init__.py", "poetry.lock"]
-detect_folders = [".venv", "venv", ".env"]
-python_binary = ["./venv/bin/python", "python", "python3", "python2"]
-
-# =============================================================================
-# Rust
-# =============================================================================
-
-[rust]
-symbol = "🦀 "
-style = "bold red"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["rs"]
-detect_files = ["Cargo.toml", "Cargo.lock"]
-detect_folders = []
-
-# =============================================================================
-# Go
-# =============================================================================
-
-[golang]
-symbol = "🐹 "
-style = "bold cyan"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["go"]
-detect_files = ["go.mod", "go.sum", "glide.yaml", "Gopkg.yml", "Gopkg.lock", ".go-version"]
-detect_folders = ["vendor"]
-
-# =============================================================================
-# Java
-# =============================================================================
-
-[java]
-symbol = "☕ "
-style = "bold red"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["java", "class", "jar", "gradle", "clj", "cljc"]
-detect_files = ["pom.xml", "build.gradle", "settings.gradle", "build.gradle.kts", "gradle.properties", "gradle-wrapper.properties", "gradlew"]
-detect_folders = ["gradle", "wrapper"]
-
-# =============================================================================
-# PHP
-# =============================================================================
-
-[php]
-symbol = "🐘 "
-style = "bold blue"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["php"]
-detect_files = ["composer.json", "composer.lock", ".php-version"]
-detect_folders = []
-
-# =============================================================================
-# Ruby
-# =============================================================================
-
-[ruby]
-symbol = "💎 "
-style = "bold red"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["rb"]
-detect_files = ["Gemfile", "Rakefile", "Vagrantfile", "Podfile", "config.ru"]
-detect_folders = [".bundle", "vendor"]
-
-# =============================================================================
-# Lua
-# =============================================================================
-
-[lua]
-symbol = "🌙 "
-style = "bold blue"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["lua"]
-detect_files = ["lua"]
-detect_folders = []
-
-# =============================================================================
-# C
-# =============================================================================
-
-[c]
-symbol = " "
-style = "bold blue"
-format = "via [$symbol($version )]($style)"
-detect_extensions = ["c", "h"]
-detect_files = ["Makefile", "makefile", "CMakeLists.txt"]
-detect_folders = []
-
-# =============================================================================
-# Nix Shell
-# =============================================================================
-
-[nix_shell]
-symbol = "❄️  "
-style = "bold blue"
-format = "via [$symbol$state( \\($name\\))]($style) "
+[docker_context]
+symbol = "🐳 "
+format = "via [$symbol$context]($style) "
+style = "blue bold"
 disabled = false
-impure_msg = "impure"
-pure_msg = "pure"
-# detect_extensions = ["nix"]  # Deprecated key
-# detect_folders = []  # Deprecated key
 
 # =============================================================================
 # Conda
@@ -299,60 +269,36 @@ pure_msg = "pure"
 
 [conda]
 symbol = "🅒 "
-style = "bold green"
 format = "via [$symbol$environment]($style) "
-disabled = false
-ignore_base = true
-
-# =============================================================================
-# Memory Usage
-# =============================================================================
-
-[memory_usage]
-disabled = false
-threshold = 70
-symbol = "🐏 "
-style = "bold dimmed red"
-format = "via $symbol [${ram}( | ${swap})]($style) "
-# detect_swap = true  # Deprecated key
-
-# =============================================================================
-# Command Duration
-# =============================================================================
-
-[cmd_duration]
-min_time = 2000
-format = "took [$duration]($style) "
-style = "bold yellow"
-show_milliseconds = false
+style = "green bold"
 disabled = false
 
 # =============================================================================
-# Line Break
+# Nix Shell
 # =============================================================================
 
-[line_break]
+[nix_shell]
+symbol = "❄️ "
+format = "via [$symbol$state( \\($name\\))]($style) "
+style = "bold blue"
 disabled = false
 
 # =============================================================================
-# Character
+# Jobs
 # =============================================================================
 
-[character]
-success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
-vicmd_symbol = "[❮](bold green)"
-format = "$symbol "
+[jobs]
+symbol = "+"
+format = "[$symbol$number]($style) "
+style = "blue"
 disabled = false
 
 # =============================================================================
-# Time
+# Shell Level
 # =============================================================================
 
-[time]
+[shlvl]
+symbol = "↕️ "
+format = "[$symbol$shlvl]($style) "
+style = "bold dimmed yellow"
 disabled = false
-format = "at [$time]($style) "
-style = "bold white"
-time_format = "%T"
-utc_time_offset = "local"
-time_range = "-"
