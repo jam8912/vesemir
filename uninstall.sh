@@ -280,8 +280,13 @@ remove_homebrew_packages() {
     local max_attempts=3
     local attempt=0
     
+    local total_packages=${#packages[@]}
+    local current_package=0
+    
     for package in "${packages[@]}"; do
+        current_package=$((current_package + 1))
         attempt=0
+        log_info "Processing package $current_package/$total_packages: $package"
         # Use a more robust check that doesn't fail on missing packages
         if timeout 10s brew list "$package" &> /dev/null 2>&1; then
             log_info "Removing $package..."
