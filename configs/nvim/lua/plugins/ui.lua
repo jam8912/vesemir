@@ -91,7 +91,7 @@ return {
       local function get_lsp_name()
         local msg = "No Active Lsp"
         local buf_ft = vim.api.nvim_buf_get_option(0, "filetype")
-        local clients = vim.lsp.get_active_clients()
+        local clients = vim.lsp.get_clients()
         if next(clients) == nil then
           return msg
         end
@@ -232,72 +232,6 @@ return {
     end,
   },
 
-  -- Which key
-  {
-    "folke/which-key.nvim",
-    event = "VeryLazy",
-    init = function()
-      vim.o.timeout = true
-      vim.o.timeoutlen = 300
-    end,
-    config = function()
-      require("which-key").setup({
-        plugins = {
-          marks = true,
-          registers = true,
-          spelling = {
-            enabled = true,
-            suggestions = 20,
-          },
-          presets = {
-            operators = false,
-            motions = true,
-            text_objects = true,
-            windows = true,
-            nav = true,
-            z = true,
-            g = true,
-          },
-        },
-        operators = { gc = "Comments" },
-        key_labels = {
-          ["<space>"] = "SPC",
-          ["<cr>"] = "RET",
-          ["<tab>"] = "TAB",
-        },
-        icons = {
-          breadcrumb = "»",
-          separator = "➜",
-          group = "+",
-        },
-        popup_mappings = {
-          scroll_down = "<c-d>",
-          scroll_up = "<c-u>",
-        },
-        window = {
-          border = "none",
-          position = "bottom",
-          margin = { 1, 0, 1, 0 },
-          padding = { 2, 2, 2, 2 },
-          winblend = 0,
-        },
-        layout = {
-          height = { min = 4, max = 25 },
-          width = { min = 20, max = 50 },
-          spacing = 3,
-          align = "left",
-        },
-        ignore_missing = true,
-        hidden = { "<silent>", "<cmd>", "<Cmd>", "<CR>", "call", "lua", "^:", "^ " },
-        show_help = true,
-        triggers = "auto",
-        triggers_blacklist = {
-          i = { "j", "k" },
-          v = { "j", "k" },
-        },
-      })
-    end,
-  },
 
   -- Alpha (startup screen)
   {
@@ -321,10 +255,10 @@ return {
       }
 
       dashboard.section.buttons.val = {
-        dashboard.button("f", "󰈞  Find file", ":Telescope find_files <CR>"),
+        dashboard.button("f", "󰈞  Find file", ":lua require('telescope.builtin').find_files() <CR>"),
         dashboard.button("e", "󰝒  New file", ":ene <BAR> startinsert <CR>"),
-        dashboard.button("r", "󰄉  Recently used files", ":Telescope oldfiles <CR>"),
-        dashboard.button("t", "󰅴  Find text", ":Telescope live_grep <CR>"),
+        dashboard.button("r", "󰄉  Recently used files", ":lua require('telescope.builtin').oldfiles() <CR>"),
+        dashboard.button("t", "󰅴  Find text", ":lua require('telescope.builtin').live_grep() <CR>"),
         dashboard.button("c", "󰒓  Configuration", ":e $MYVIMRC <CR>"),
         dashboard.button("s", "󰒉  Restore Session", [[:lua require("persistence").load() <cr>]]),
         dashboard.button("l", "󰒲  Lazy", ":Lazy<CR>"),

@@ -48,10 +48,15 @@ setopt MENU_COMPLETE
 bindkey -v
 
 # Use vim keys in tab complete menu
-bindkey -M menuselect 'h' vi-backward-char
-bindkey -M menuselect 'k' vi-up-line-or-history
-bindkey -M menuselect 'l' vi-forward-char
-bindkey -M menuselect 'j' vi-down-line-or-history
+if [[ -n ${ZSH_VERSION-} ]]; then
+    # Check if menuselect keymap is available
+    if zle -l | grep -q menuselect; then
+        bindkey -M menuselect 'h' vi-backward-char
+        bindkey -M menuselect 'k' vi-up-line-or-history
+        bindkey -M menuselect 'l' vi-forward-char
+        bindkey -M menuselect 'j' vi-down-line-or-history
+    fi
+fi
 
 # History search
 bindkey '^R' history-incremental-search-backward

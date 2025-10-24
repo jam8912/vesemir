@@ -76,9 +76,9 @@ return {
           insert = "<C-g>s",
           insert_line = "<C-g>S",
           normal = "ys",
-          normal_cur = "yss",
+          normal_cur = "ysl",
           normal_line = "yS",
-          normal_cur_line = "ySS",
+          normal_cur_line = "ySl",
           visual = "S",
           visual_line = "gS",
           delete = "ds",
@@ -100,10 +100,37 @@ return {
     event = "InsertEnter",
     config = function()
       require("better_escape").setup({
-        mapping = { "jk", "jj" },
         timeout = vim.o.timeoutlen,
-        clear_empty_lines = false,
-        keys = "<Esc>",
+        default_mappings = false,
+        mappings = {
+          i = {
+            j = {
+              k = "<Esc>",
+              j = "<Esc>",
+            },
+          },
+          c = {
+            j = {
+              k = "<Esc>",
+              j = "<Esc>",
+            },
+          },
+          t = {
+            j = {
+              k = "<C-\\><C-n>",
+            },
+          },
+          v = {
+            j = {
+              k = "<Esc>",
+            },
+          },
+          s = {
+            j = {
+              k = "<Esc>",
+            },
+          },
+        },
       })
     end,
   },

@@ -124,4 +124,4 @@ main() {
 }
 
 # Run main function
-main "$@"
+main "$@"ln -sf ~/.config/starship/starship.toml ~/.config/starship.toml

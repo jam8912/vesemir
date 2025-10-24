@@ -290,7 +290,6 @@ return {
   -- Mason (LSP installer)
   {
     "williamboman/mason.nvim",
-    build = ":MasonUpdate",
   },
 
   -- Mason LSPConfig

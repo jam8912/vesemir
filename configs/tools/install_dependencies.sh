@@ -58,6 +58,8 @@ install_ubuntu_deps() {
         fzf \
         tree \
         wget \
+        fish \
+        starship \
         ca-certificates \
         gnupg \
         lsb-release
@@ -101,6 +103,8 @@ install_rhel_deps() {
         fzf \
         tree \
         wget \
+        fish \
+        starship \
         ca-certificates \
         gnupg
     
@@ -136,6 +140,8 @@ install_arch_deps() {
         fzf \
         tree \
         wget \
+        fish \
+        starship \
         ca-certificates \
         gnupg
     
@@ -145,9 +151,97 @@ install_arch_deps() {
     log_success "Arch Linux dependencies installed"
 }
 
+# Timeout function for macOS (since timeout command is not available by default)
+run_with_timeout() {
+    local duration="$1"
+    shift
+    if command -v gtimeout &> /dev/null; then
+        gtimeout "$duration" "$@"
+    elif command -v timeout &> /dev/null; then
+        timeout "$duration" "$@"
+    else
+        # Fallback: run without timeout
+        log_warning "timeout command not available, running without timeout"
+        "$@"
+    fi
+}
+
+# Check if a package is already installed via Homebrew
+is_brew_package_installed() {
+    local package="$1"
+    brew list "$package" &> /dev/null
+}
+
+# Check for common macOS issues and provide suggestions
+check_macos_issues() {
+    log_info "Checking for common macOS issues..."
+    
+    # Check if Xcode Command Line Tools are installed
+    if ! xcode-select -p &> /dev/null; then
+        log_warning "Xcode Command Line Tools not found"
+        log_info "Installing Xcode Command Line Tools..."
+        if xcode-select --install; then
+            log_success "Xcode Command Line Tools installation initiated"
+            log_info "Please complete the installation in the popup window and run the script again"
+            return 1
+        else
+            log_error "Failed to install Xcode Command Line Tools"
+            return 1
+        fi
+    else
+        log_success "Xcode Command Line Tools are installed"
+    fi
+    
+    # Check for Apple Silicon specific issues
+    if [[ $(uname -m) == "arm64" ]]; then
+        log_info "Detected Apple Silicon Mac"
+        
+        # Check if Homebrew is in the correct location
+        if [[ ! -d "/opt/homebrew" ]]; then
+            log_warning "Homebrew not found in /opt/homebrew (expected for Apple Silicon)"
+            log_info "This might cause issues with package installation"
+        fi
+        
+        # Check if PATH includes Homebrew
+        if ! echo "$PATH" | grep -q "/opt/homebrew/bin"; then
+            log_warning "Homebrew not in PATH"
+            log_info "Adding Homebrew to PATH for this session..."
+            export PATH="/opt/homebrew/bin:$PATH"
+        fi
+    fi
+    
+    return 0
+}
+
+# Install a package via Homebrew with error handling
+install_brew_package() {
+    local package="$1"
+    local description="$2"
+    
+    if is_brew_package_installed "$package"; then
+        log_info "$description ($package) is already installed"
+        return 0
+    fi
+    
+    log_info "Installing $description ($package)..."
+    if brew install "$package" >/dev/null 2>&1; then
+        log_success "$description installed successfully"
+        return 0
+    else
+        log_error "Failed to install $description ($package)"
+        return 1
+    fi
+}
+
 # Install dependencies for macOS
 install_macos_deps() {
     log_info "Installing dependencies for macOS..."
+    
+    # Check for common macOS issues first
+    if ! check_macos_issues; then
+        log_error "macOS pre-installation checks failed"
+        return 1
+    fi
     
     # Check if Homebrew is installed
     if ! command -v brew &> /dev/null; then
@@ -178,32 +272,114 @@ install_macos_deps() {
             echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zshrc
             eval "$(/opt/homebrew/bin/brew shellenv)"
         fi
+    else
+        log_info "Homebrew is already installed"
     fi
     
-    brew install \
-        cmake \
-        gettext \
-        libtool \
-        autoconf \
-        automake \
-        pkg-config \
-        unzip \
-        curl \
-        git \
-        ninja-build \
-        python \
-        node \
-        ripgrep \
-        fd \
-        bat \
-        fzf \
-        tree \
-        wget
+    # Install core build tools
+    log_info "Installing core build tools..."
+    local build_tools=(
+        "cmake:CMake"
+        "gettext:GNU gettext"
+        "libtool:GNU libtool"
+        "autoconf:GNU autoconf"
+        "automake:GNU automake"
+        "pkg-config:pkg-config"
+        "unzip:unzip"
+        "curl:curl"
+        "git:Git"
+        "ninja:Ninja build system"
+        "python:Python"
+        "node:Node.js"
+    )
+    
+    local failed_packages=()
+    for tool_info in "${build_tools[@]}"; do
+        IFS=':' read -r package description <<< "$tool_info"
+        if ! install_brew_package "$package" "$description"; then
+            failed_packages+=("$package")
+        fi
+    done
+    
+    # Install modern CLI tools
+    log_info "Installing modern CLI tools..."
+    local cli_tools=(
+        "ripgrep:ripgrep (fast grep)"
+        "fd:fd (modern find)"
+        "bat:bat (modern cat)"
+        "fzf:fzf (fuzzy finder)"
+        "tree:tree (directory structure)"
+        "wget:wget (download tool)"
+        "coreutils:coreutils (includes timeout command)"
+    )
+    
+    for tool_info in "${cli_tools[@]}"; do
+        IFS=':' read -r package description <<< "$tool_info"
+        if ! install_brew_package "$package" "$description"; then
+            failed_packages+=("$package")
+        fi
+    done
+    
+    # Install shells and prompt
+    log_info "Installing shells and prompt..."
+    local shell_tools=(
+        "fish:Fish shell"
+        "starship:Starship prompt"
+    )
+    
+    for tool_info in "${shell_tools[@]}"; do
+        IFS=':' read -r package description <<< "$tool_info"
+        if ! install_brew_package "$package" "$description"; then
+            failed_packages+=("$package")
+        fi
+    done
     
     # Install additional Python packages
-    pip3 install --user pynvim
+    log_info "Installing Python packages..."
     
-    log_success "macOS dependencies installed"
+    # Try to install pynvim with different methods
+    local pynvim_installed=false
+    
+    # Method 1: Try with --break-system-packages flag (for externally managed environments)
+    if pip3 install --user --break-system-packages pynvim 2>/dev/null; then
+        log_success "pynvim installed successfully (with --break-system-packages)"
+        pynvim_installed=true
+    # Method 2: Try with virtual environment
+    elif python3 -m venv /tmp/vesemir_python_env && source /tmp/vesemir_python_env/bin/activate && pip install pynvim; then
+        log_success "pynvim installed in virtual environment"
+        pynvim_installed=true
+        # Copy to user directory
+        cp /tmp/vesemir_python_env/lib/python*/site-packages/pynvim* ~/.local/lib/python*/site-packages/ 2>/dev/null || true
+        rm -rf /tmp/vesemir_python_env
+    # Method 3: Try with pipx if available
+    elif command -v pipx &> /dev/null && pipx install pynvim; then
+        log_success "pynvim installed via pipx"
+        pynvim_installed=true
+    else
+        log_warning "Failed to install pynvim with all methods, but continuing..."
+        log_info "You can install it manually later with: pip3 install --user --break-system-packages pynvim"
+        failed_packages+=("pynvim")
+    fi
+    
+    # Report results
+    if [[ ${#failed_packages[@]} -eq 0 ]]; then
+        log_success "All macOS dependencies installed successfully!"
+    else
+        log_warning "Some packages failed to install: ${failed_packages[*]}"
+        log_info "You can install them manually later if needed"
+        
+        # Special message for pynvim
+        if [[ " ${failed_packages[*]} " =~ " pynvim " ]]; then
+            log_info ""
+            log_info "Note: pynvim installation failed due to Python's externally managed environment."
+            log_info "This is normal on macOS with Homebrew Python. You can install it manually:"
+            log_info "  pip3 install --user --break-system-packages pynvim"
+            log_info "Or use a virtual environment:"
+            log_info "  python3 -m venv ~/.local/venv"
+            log_info "  source ~/.local/venv/bin/activate"
+            log_info "  pip install pynvim"
+        fi
+    fi
 }
 
 # Install dependencies for Windows WSL
@@ -238,6 +414,8 @@ install_wsl_deps() {
         fzf \
         tree \
         wget \
+        fish \
+        starship \
         ca-certificates \
         gnupg \
         lsb-release
@@ -292,7 +470,7 @@ install_language_servers() {
         "bash-language-server"
     )
     
-    if timeout 300 npm install -g "${essential_servers[@]}"; then
+    if run_with_timeout 300 npm install -g "${essential_servers[@]}"; then
         log_success "Essential Node.js language servers installed"
     else
         log_warning "Essential Node.js language server installation timed out or failed"
@@ -300,7 +478,7 @@ install_language_servers() {
     
     # Install Python language servers with user flag to avoid conflicts
     log_info "Installing Python language servers..."
-    if timeout 300 pip3 install --user --upgrade \
+    if run_with_timeout 300 pip3 install --user --break-system-packages --upgrade \
         jedi-language-server \
         python-lsp-server; then
         log_success "Python language servers installed"
@@ -391,6 +569,7 @@ main() {
     echo "- Python 3 with pynvim"
     echo "- Node.js with language servers"
     echo "- Essential CLI tools (ripgrep, fd, bat, fzf)"
+    echo "- Shells and prompt (fish, starship)"
     echo "- Language servers for multiple languages"
     echo
     echo "You can now run the build script to compile Neovim"

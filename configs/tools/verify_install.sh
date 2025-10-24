@@ -102,7 +102,8 @@ check_lua_syntax() {
     local syntax_errors=()
     
     for file in $lua_files; do
-        if ! lua -c "$file" 2>/dev/null; then
+        # Use Neovim's Lua interpreter instead of system Lua
+        if ! nvim --headless -c "lua dofile('$file')" -c "qa" 2>/dev/null; then
             syntax_errors+=("$file")
         fi
     done

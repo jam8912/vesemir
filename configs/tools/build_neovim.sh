@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Ensure we use GNU make
+export PATH="/usr/local/opt/make/libexec/gnubin:$PATH"
+
 # Vesemir - Build Neovim from Source
 # This script builds Neovim from the latest source code
 
@@ -13,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-NVIM_VERSION="0.10.0"
+NVIM_VERSION="0.11.4"
 BUILD_DIR="$HOME/.local/src/neovim"
 INSTALL_PREFIX="$HOME/.local"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -63,10 +66,27 @@ detect_platform() {
     log_info "Detected platform: $PLATFORM"
 }
 
+# Try to install Neovim via Homebrew first
+install_neovim_homebrew() {
+    if command -v brew &> /dev/null; then
+        log_info "Installing Neovim via Homebrew..."
+        if brew install neovim >/dev/null 2>&1; then
+            log_success "Neovim installed via Homebrew"
+            return 0
+        else
+            log_warning "Failed to install Neovim via Homebrew, will build from source"
+            return 1
+        fi
+    else
+        log_info "Homebrew not available, will build from source"
+        return 1
+    fi
+}
+
 # Check if Neovim is already installed and up to date
 check_existing_neovim() {
     if command -v nvim &> /dev/null; then
-        local current_version=$(nvim --version | head -n1 | cut -d' ' -f2)
+        local current_version=$(nvim --version | head -n1 | cut -d' ' -f2 | sed 's/^v//')
         log_info "Current Neovim version: $current_version"
         
         # Compare versions (simple string comparison)
@@ -74,11 +94,11 @@ check_existing_neovim() {
             log_success "Neovim $NVIM_VERSION is already installed and up to date"
             return 0
         else
-            log_info "Neovim version mismatch, will rebuild"
+            log_info "Neovim version mismatch, will try Homebrew first"
             return 1
         fi
     else
-        log_info "Neovim not found, will install"
+        log_info "Neovim not found, will try Homebrew first"
         return 1
     fi
 }
@@ -102,7 +122,7 @@ install_build_deps() {
                 unzip \
                 curl \
                 git \
-                ninja-build
+                ninja
             ;;
         rhel)
             sudo yum groupinstall -y "Development Tools"
@@ -116,7 +136,7 @@ install_build_deps() {
                 unzip \
                 curl \
                 git \
-                ninja-build
+                ninja
             ;;
         arch)
             sudo pacman -S --noconfirm \
@@ -130,7 +150,7 @@ install_build_deps() {
                 unzip \
                 curl \
                 git \
-                ninja-build
+                ninja
             ;;
         macos)
             if ! command -v brew &> /dev/null; then
@@ -138,6 +158,7 @@ install_build_deps() {
                 exit 1
             fi
             brew install \
+                make \
                 cmake \
                 gettext \
                 libtool \
@@ -147,7 +168,7 @@ install_build_deps() {
                 unzip \
                 curl \
                 git \
-                ninja-build
+                ninja
             ;;
         *)
             log_warning "Unknown platform: $PLATFORM"
@@ -310,6 +331,18 @@ main() {
         exit 0
     fi
     
+    # Try to install via Homebrew first
+    if install_neovim_homebrew; then
+        # Verify the Homebrew installation
+        if check_existing_neovim; then
+            log_success "Neovim installed via Homebrew and is up to date"
+            exit 0
+        else
+            log_warning "Homebrew Neovim version mismatch, will build from source"
+        fi
+    fi
+    
+    # If Homebrew installation failed or version mismatch, build from source
     install_build_deps
     setup_repository
     build_neovim

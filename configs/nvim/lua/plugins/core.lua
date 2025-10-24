@@ -93,7 +93,6 @@ return {
   -- Syntax highlighting
   {
     "nvim-treesitter/nvim-treesitter",
-    build = ":TSUpdate",
     config = function()
       require("nvim-treesitter.configs").setup({
         ensure_installed = {
@@ -130,6 +129,73 @@ return {
     end,
   },
 
+
+  -- Text objects
+  {
+    "kana/vim-textobj-user",
+    lazy = false,
+  },
+  {
+    "kana/vim-textobj-function",
+    lazy = false,
+    dependencies = { "kana/vim-textobj-user" },
+  },
+  {
+    "kana/vim-textobj-indent",
+    lazy = false,
+    dependencies = { "kana/vim-textobj-user" },
+  },
+  {
+    "kana/vim-textobj-parameter",
+    lazy = false,
+    dependencies = { "kana/vim-textobj-user" },
+  },
+  {
+    "kana/vim-textobj-syntax",
+    lazy = false,
+    dependencies = { "kana/vim-textobj-user" },
+  },
+  {
+    "nvim-treesitter/nvim-treesitter-textobjects",
+    lazy = false,
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    config = function()
+      require("nvim-treesitter.configs").setup({
+        textobjects = {
+          select = {
+            enable = true,
+            lookahead = true,
+            keymaps = {
+              ["af"] = "@function.outer",
+              ["if"] = "@function.inner",
+              ["ac"] = "@class.outer",
+              ["ic"] = "@class.inner",
+            },
+          },
+          move = {
+            enable = true,
+            set_jumps = true,
+            goto_next_start = {
+              ["]m"] = "@function.outer",
+              ["]]"] = "@class.outer",
+            },
+            goto_next_end = {
+              ["]M"] = "@function.outer",
+              ["]["] = "@class.outer",
+            },
+            goto_previous_start = {
+              ["[m"] = "@function.outer",
+              ["[["] = "@class.outer",
+            },
+            goto_previous_end = {
+              ["[M"] = "@function.outer",
+              ["[]"] = "@class.outer",
+            },
+          },
+        },
+      })
+    end,
+  },
   -- Auto pairs
   {
     "windwp/nvim-autopairs",
@@ -139,13 +205,6 @@ return {
     end,
   },
 
-  -- Comments
-  {
-    "numToStr/Comment.nvim",
-    config = function()
-      require("Comment").setup()
-    end,
-  },
 
   -- Indent guides
   {
@@ -238,7 +297,7 @@ return {
   -- Which key
   {
     "folke/which-key.nvim",
-    event = "VeryLazy",
+    lazy = false,
     init = function()
       vim.o.timeout = true
       vim.o.timeoutlen = 300
@@ -262,8 +321,7 @@ return {
             g = true,
           },
         },
-        operators = { gc = "Comments" },
-        key_labels = {
+        replace = {
           ["<space>"] = "SPC",
           ["<cr>"] = "RET",
           ["<tab>"] = "TAB",
@@ -273,11 +331,11 @@ return {
           separator = "➜",
           group = "+",
         },
-        popup_mappings = {
+        keys = {
           scroll_down = "<c-d>",
           scroll_up = "<c-u>",
         },
-        window = {
+        win = {
           border = "none",
           position = "bottom",
           margin = { 1, 0, 1, 0 },
@@ -290,16 +348,14 @@ return {
           spacing = 3,
           align = "left",
         },
-        ignore_missing = true,
-        hidden = { "<silent>", "<cmd>", "<Cmd>", "<CR>", "call", "lua", "^:", "^ " },
         show_help = true,
-        triggers = "auto",
-        triggers_blacklist = {
-          i = { "j", "k" },
-          v = { "j", "k" },
-        },
       })
     end,
+  },
+  -- Mini icons
+  {
+    "echasnovski/mini.icons",
+    lazy = true,
   },
 
   -- Terminal

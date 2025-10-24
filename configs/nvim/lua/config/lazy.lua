@@ -23,7 +23,6 @@ require("lazy").setup({
   { import = "plugins.ui" },
   { import = "plugins.editing" },
   { import = "plugins.git" },
-  { import = "plugins.tools" },
   { import = "plugins.lang.python" },
   { import = "plugins.lang.javascript" },
   { import = "plugins.lang.rust" },

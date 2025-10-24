@@ -202,7 +202,7 @@ echo
 # Test 6: Check if tmux plugins are installed
 echo -e "${YELLOW}Testing Tmux Plugins...${NC}"
 
-if dir_exists "$HOME/.config/tmux/plugins/tpm"; then
+if dir_exists "$HOME/.tmux/plugins/tpm"; then
     print_test "TPM" "PASS" "Plugin manager installed"
 else
     print_test "TPM" "FAIL" "Plugin manager not found"

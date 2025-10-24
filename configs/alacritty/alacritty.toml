@@ -46,8 +46,8 @@ offset = { x = 0, y = 0 }
 # Glyph offset
 glyph_offset = { x = 0, y = 0 }
 
-# Font features
-features = ["liga", "calt"]
+# Font features (deprecated - use font.features instead)
+# features = ["liga", "calt"]
 
 # Colors (One Dark Pro theme)
 [colors]
@@ -89,45 +89,22 @@ cyan = "#56b6c2"
 white = "#ffffff"
 
 # Key bindings
-[[key_bindings]]
-key = "C"
-mods = "Control|Shift"
-action = "Copy"
-
-[[key_bindings]]
-key = "V"
-mods = "Control|Shift"
-action = "Paste"
-
-[[key_bindings]]
-key = "C"
-mods = "Control"
-action = "Copy"
-
-[[key_bindings]]
-key = "V"
-mods = "Control"
-action = "Paste"
-
-[[key_bindings]]
-key = "Plus"
-mods = "Control"
-action = "IncreaseFontSize"
-
-[[key_bindings]]
-key = "Minus"
-mods = "Control"
-action = "DecreaseFontSize"
-
-[[key_bindings]]
-key = "Key0"
-mods = "Control"
-action = "ResetFontSize"
+[keyboard]
+bindings = [
+  { key = "C", mods = "Control|Shift", action = "Copy" },
+  { key = "V", mods = "Control|Shift", action = "Paste" },
+  { key = "C", mods = "Control", action = "Copy" },
+  { key = "V", mods = "Control", action = "Paste" },
+  { key = "Plus", mods = "Control", action = "IncreaseFontSize" },
+  { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
+  { key = "Key0", mods = "Control", action = "ResetFontSize" },
+]
 
 # Mouse bindings
-[[mouse_bindings]]
-mouse = "Middle"
-action = "Paste"
+[mouse]
+bindings = [
+  { mouse = "Middle", action = "Paste" },
+]
 
 # Selection
 [selection]
@@ -138,9 +115,8 @@ semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
 style = "Block"
 unfocused_hollow = true
 
-# Live config reload
-[live_config_reload]
-enabled = true
+# Live config reload (not supported in this Alacritty version)
+# live_config_reload = true
 
 # Bell
 [bell]
@@ -148,6 +124,6 @@ animation = "EaseOutExpo"
 duration = 0
 color = "#ffffff"
 
-# Background opacity
-[background_opacity]
-value = 0.95
+# Background opacity (not supported in this Alacritty version)
+# [background_opacity]
+# value = 0.95

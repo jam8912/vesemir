@@ -21,7 +21,6 @@ require("plugins.lsp")
 require("plugins.ui")
 require("plugins.editing")
 require("plugins.git")
-require("plugins.tools")
 
 -- Load language-specific configurations
 require("plugins.lang.python")

@@ -247,7 +247,7 @@ return {
             { "n", "<C-w>gf", require("diffview.actions").goto_file_tab, { desc = "Open the file in a new tabpage" } },
             { "n", "i", require("diffview.actions").listing_style, { desc = "Toggle between 'list' and 'tree' views" } },
             { "n", "f", require("diffview.actions").toggle_flatten_dirs, { desc = "Flatten empty subdirectories in tree listing style" } },
-            { "n", "R", require("diffview.actions").refresh, { desc = "Update the stats" } },
+            { "n", "R", require("diffview.actions").refresh_files, { desc = "Update the stats" } },
             { "n", "<leader>e", require("diffview.actions").focus_files, { desc = "Bring focus to the file panel" } },
             { "n", "<leader>b", require("diffview.actions").toggle_files, { desc = "Toggle the file panel" } },
             { "n", "g<C-x>", require("diffview.actions").cycle_layout, { desc = "Cycle through available layouts" } },

@@ -17,6 +17,28 @@ INSTALL_DIR="$HOME/.config/nvim"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$REPO_DIR/configs"
 
+# Parse command line arguments
+COMPLETE_REMOVAL=false
+HELP=false
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --complete)
+            COMPLETE_REMOVAL=true
+            shift
+            ;;
+        --help|-h)
+            HELP=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            echo "Use --help for usage information"
+            exit 1
+            ;;
+    esac
+done
+
 # Logging functions
 log_info() {
     echo -e "${BLUE}[INFO]${NC} $1"
@@ -34,21 +56,61 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+# Show help information
+show_help() {
+    echo "Vesemir Uninstallation Script"
+    echo
+    echo "Usage: $0 [OPTIONS]"
+    echo
+    echo "Options:"
+    echo "  --complete    Perform complete removal including Homebrew packages,"
+    echo "                source code, and build artifacts"
+    echo "  --help, -h    Show this help message"
+    echo
+    echo "Default behavior:"
+    echo "  Removes only configuration files and cache directories"
+    echo "  Use --complete for a thorough cleanup that removes everything"
+    echo
+    echo "Examples:"
+    echo "  $0              # Remove only configs and caches"
+    echo "  $0 --complete   # Remove everything including Homebrew packages"
+}
+
 # Confirmation prompt
 confirm_uninstall() {
     echo "=========================================="
     echo "  Vesemir - Uninstallation"
     echo "=========================================="
     echo
-    log_warning "This will completely remove your Vesemir terminal development environment!"
-    echo
-    echo "The following will be removed:"
-    echo "- Neovim configuration and plugins"
-    echo "- Alacritty configuration"
-    echo "- Tmux configuration and plugins"
-    echo "- Shell configurations (Zsh/Fish)"
-    echo "- Starship configuration"
-    echo "- All caches and temporary files"
+    
+    if [[ "$COMPLETE_REMOVAL" == "true" ]]; then
+        log_warning "This will COMPLETELY remove your Vesemir terminal development environment!"
+        echo
+        echo "The following will be removed:"
+        echo "- Neovim configuration and plugins"
+        echo "- Alacritty configuration"
+        echo "- Tmux configuration and plugins"
+        echo "- Shell configurations (Zsh/Fish)"
+        echo "- Starship configuration"
+        echo "- All caches and temporary files"
+        echo "- Homebrew packages (cmake, git, node, python, etc.)"
+        echo "- Neovim source code and build artifacts"
+        echo "- Backup directories"
+        echo
+        log_warning "This will uninstall system packages that may be used by other applications!"
+    else
+        log_warning "This will remove your Vesemir terminal development environment!"
+        echo
+        echo "The following will be removed:"
+        echo "- Neovim configuration and plugins"
+        echo "- Alacritty configuration"
+        echo "- Tmux configuration and plugins"
+        echo "- Shell configurations (Zsh/Fish)"
+        echo "- Starship configuration"
+        echo "- All caches and temporary files"
+        echo
+        log_info "Use --complete flag to also remove Homebrew packages and source code"
+    fi
     echo
     read -p "Are you sure you want to continue? (y/N): " -n 1 -r
     echo
@@ -177,6 +239,105 @@ remove_state_files() {
     fi
 }
 
+# Remove Homebrew packages (only with --complete flag)
+remove_homebrew_packages() {
+    if [[ "$COMPLETE_REMOVAL" != "true" ]]; then
+        return 0
+    fi
+    
+    log_info "Removing Homebrew packages..."
+    
+    # Check if Homebrew is installed
+    if ! command -v brew &> /dev/null; then
+        log_info "Homebrew not found, skipping package removal"
+        return 0
+    fi
+    
+    local packages=(
+        "cmake" "gettext" "libtool" "autoconf" "automake" "pkg-config"
+        "unzip" "curl" "git" "ninja" "python" "node" "ripgrep" "fd"
+        "bat" "fzf" "tree" "wget" "coreutils" "fish" "starship"
+        "alacritty" "tmux" "neovim"
+        "font-fira-code-nerd-font" "font-hack-nerd-font" "font-jetbrains-mono-nerd-font"
+    )
+    
+    local removed_packages=()
+    local failed_packages=()
+    
+    for package in "${packages[@]}"; do
+        if brew list "$package" &> /dev/null; then
+            log_info "Removing $package..."
+            if brew uninstall --ignore-dependencies "$package" 2>/dev/null; then
+                removed_packages+=("$package")
+            else
+                failed_packages+=("$package")
+            fi
+        fi
+    done
+    
+    if [[ ${#removed_packages[@]} -gt 0 ]]; then
+        log_success "Removed Homebrew packages: ${removed_packages[*]}"
+    fi
+    
+    if [[ ${#failed_packages[@]} -gt 0 ]]; then
+        log_warning "Failed to remove packages: ${failed_packages[*]}"
+        log_info "These packages may have dependencies or may not be installed"
+    fi
+}
+
+# Remove build artifacts and source code (only with --complete flag)
+remove_build_artifacts() {
+    if [[ "$COMPLETE_REMOVAL" != "true" ]]; then
+        return 0
+    fi
+    
+    log_info "Removing build artifacts and source code..."
+    
+    # Remove Neovim source directory
+    if [[ -d "$HOME/.local/src/neovim" ]]; then
+        rm -rf "$HOME/.local/src/neovim"
+        log_success "Neovim source directory removed"
+    else
+        log_info "No Neovim source directory found"
+    fi
+    
+    # Remove custom-built Neovim binary
+    if [[ -f "$HOME/.local/bin/nvim" ]]; then
+        rm -f "$HOME/.local/bin/nvim"
+        log_success "Custom Neovim binary removed"
+    else
+        log_info "No custom Neovim binary found"
+    fi
+}
+
+# Remove backup directories (only with --complete flag)
+remove_backup_directories() {
+    if [[ "$COMPLETE_REMOVAL" != "true" ]]; then
+        return 0
+    fi
+    
+    log_info "Removing backup directories..."
+    
+    # Remove Neovim backup directories
+    local backup_dirs=($(find "$HOME/.config" -name "nvim.backup.*" -type d 2>/dev/null || true))
+    if [[ ${#backup_dirs[@]} -gt 0 ]]; then
+        for backup_dir in "${backup_dirs[@]}"; do
+            rm -rf "$backup_dir"
+            log_success "Removed backup directory: $(basename "$backup_dir")"
+        done
+    else
+        log_info "No backup directories found"
+    fi
+    
+    # Remove Starship configuration directory
+    if [[ -d "$HOME/.config/starship" ]]; then
+        rm -rf "$HOME/.config/starship"
+        log_success "Starship configuration directory removed"
+    else
+        log_info "No Starship configuration directory found"
+    fi
+}
+
 # Show completion message
 show_completion_message() {
     echo
@@ -189,6 +350,18 @@ show_completion_message() {
     echo "- Shell configurations (Zsh/Fish)"
     echo "- Starship configuration"
     echo "- All caches and temporary files"
+    
+    if [[ "$COMPLETE_REMOVAL" == "true" ]]; then
+        echo "- Homebrew packages (cmake, git, node, python, etc.)"
+        echo "- Neovim source code and build artifacts"
+        echo "- Backup directories"
+        echo
+        log_success "Complete removal performed - system is fully clean!"
+    else
+        echo
+        log_info "Use --complete flag for thorough cleanup including Homebrew packages"
+    fi
+    
     echo
     echo "Your system is now clean of the Vesemir terminal development environment."
     echo "You can safely delete this repository folder if desired."
@@ -198,6 +371,12 @@ show_completion_message() {
 
 # Main uninstallation function
 main() {
+    # Show help if requested
+    if [[ "$HELP" == "true" ]]; then
+        show_help
+        exit 0
+    fi
+    
     confirm_uninstall
     remove_config
     remove_alacritty_config
@@ -206,6 +385,9 @@ main() {
     remove_lazy_cache
     remove_lazy_data
     remove_state_files
+    remove_homebrew_packages
+    remove_build_artifacts
+    remove_backup_directories
     show_completion_message
 }
 

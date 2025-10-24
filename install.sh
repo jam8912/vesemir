@@ -191,7 +191,7 @@ install_alacritty() {
     case $OS in
         "macos")
             if command -v brew &> /dev/null; then
-                brew install alacritty
+                brew install alacritty >/dev/null 2>&1
             else
                 log_error "Homebrew not found. Please install Homebrew first."
                 exit 1
@@ -221,7 +221,7 @@ install_tmux() {
     case $OS in
         "macos")
             if command -v brew &> /dev/null; then
-                brew install tmux
+                brew install tmux >/dev/null 2>&1
             else
                 log_error "Homebrew not found. Please install Homebrew first."
                 exit 1
@@ -239,6 +239,66 @@ install_tmux() {
         *)
             log_warning "Tmux installation not automated for $OS"
             log_info "Please install Tmux manually from https://github.com/tmux/tmux"
+            ;;
+    esac
+}
+
+# Install fonts
+install_fonts() {
+    log_info "Installing fonts..."
+    
+    case $OS in
+        "macos")
+            if command -v brew &> /dev/null; then
+                # Install FiraCode Nerd Font
+                if brew list font-fira-code-nerd-font &> /dev/null; then
+                    log_info "FiraCode Nerd Font already installed"
+                else
+                    brew install font-fira-code-nerd-font >/dev/null 2>&1
+                    if [ $? -eq 0 ]; then
+                        log_success "FiraCode Nerd Font installed successfully"
+                    else
+                        log_warning "Failed to install FiraCode Nerd Font, will use system fallback"
+                    fi
+                fi
+                
+                # Install additional useful fonts
+                for font in font-hack-nerd-font font-jetbrains-mono-nerd-font; do
+                    if ! brew list "$font" &> /dev/null; then
+                        brew install "$font" >/dev/null 2>&1
+                        if [ $? -eq 0 ]; then
+                            log_success "$font installed successfully"
+                        else
+                            log_warning "Failed to install $font"
+                        fi
+                    else
+                        log_info "$font already installed"
+                    fi
+                done
+            else
+                log_error "Homebrew not found. Please install Homebrew first."
+                return 1
+            fi
+            ;;
+        "ubuntu")
+            # Install fonts via apt
+            sudo apt update
+            sudo apt install -y fonts-firacode fonts-hack-ttf
+            log_success "Fonts installed via apt"
+            ;;
+        "rhel")
+            # Install fonts via yum
+            sudo yum install -y fira-code-fonts hack-fonts
+            log_success "Fonts installed via yum"
+            ;;
+        "arch")
+            # Install fonts via pacman
+            sudo pacman -S --noconfirm ttf-fira-code ttf-hack
+            log_success "Fonts installed via pacman"
+            ;;
+        *)
+            log_warning "Font installation not automated for $OS"
+            log_info "Please install FiraCode Nerd Font manually from https://github.com/ryanoasis/nerd-fonts"
             ;;
     esac
 }
@@ -305,9 +365,12 @@ deploy_configs() {
     fi
     
     if [[ -f "$CONFIG_DIR/starship/starship.toml" ]]; then
-        mkdir -p ~/.config
-        cp "$CONFIG_DIR/starship/starship.toml" ~/.config/starship.toml
+        mkdir -p ~/.config/starship
+        cp "$CONFIG_DIR/starship/starship.toml" ~/.config/starship/starship.toml
         log_success "Starship configuration deployed"
+        # Create starship symlink for compatibility
+        ln -sf ~/.config/starship/starship.toml ~/.config/starship.toml
+        log_success "Starship symlink created"
     fi
 }
 
@@ -387,6 +450,7 @@ install_core_components() {
     build_neovim
     install_alacritty
     install_tmux
+    install_fonts
 }
 
 # =============================================================================
@@ -465,9 +529,9 @@ main() {
     trap rollback ERR
     
     detect_os
-    check_prerequisites
     validate_script_dependencies
     install_core_components
+    check_prerequisites
     backup_configs
     deploy_configs
     verify_installation

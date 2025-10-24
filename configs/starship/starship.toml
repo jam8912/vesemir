@@ -118,12 +118,8 @@ revert = "REVERTING"
 bisect = "BISECTING"
 am = "AM/REBASE"
 am_or_rebase = "AM/REBASE"
-progress_divider = "/"
-conflicted = "CONFLICTED"
-ahead = "AHEAD"
-behind = "BEHIND"
-diverged = "DIVERGED"
-up_to_date = ""
+# progress_divider = "/"  # Deprecated key
+# up_to_date = ""  # Deprecated key
 
 # =============================================================================
 # Git Status
@@ -294,9 +290,8 @@ format = "via [$symbol$state( \\($name\\))]($style) "
 disabled = false
 impure_msg = "impure"
 pure_msg = "pure"
-detect_extensions = ["nix"]
-detect_files = ["flake.nix", "shell.nix", ".nixpkgs"]
-detect_folders = []
+# detect_extensions = ["nix"]  # Deprecated key
+# detect_folders = []  # Deprecated key
 
 # =============================================================================
 # Conda
@@ -319,7 +314,7 @@ threshold = 70
 symbol = "🐏 "
 style = "bold dimmed red"
 format = "via $symbol [${ram}( | ${swap})]($style) "
-detect_swap = true
+# detect_swap = true  # Deprecated key
 
 # =============================================================================
 # Command Duration
