@@ -157,13 +157,15 @@ If you prefer to install components individually:
 - **Themes**: One Dark Pro, Dracula, Gruvbox, and Nord themes
 - **Font**: Fira Code Nerd Font with ligatures
 - **Performance**: GPU acceleration enabled
+- **Default Shell**: Fish shell with proper environment setup
 - **Customization**: Easy theme switching and key binding customization
 
 ### Tmux
 - **Sessions**: Persistent sessions with automatic restoration
 - **Layouts**: Predefined layouts for development, web, and Python workflows
 - **Key Bindings**: Vim-like navigation (Ctrl-a prefix, hjkl movement)
-- **Status Bar**: Git integration, system information, and plugin support
+- **Status Bar**: Dracula-themed status bar with powerline separators
+- **Color Scheme**: Full Dracula theme integration matching Starship prompt
 - **Plugins**: TPM integration with useful plugins
 
 ### Neovim
@@ -179,9 +181,10 @@ If you prefer to install components individually:
 
 ### Shells
 - **Zsh**: Comprehensive configuration with Zinit plugin manager
-- **Fish**: Modern shell configuration with equivalent functionality
-- **Starship**: Cross-shell prompt with language detection and git integration
+- **Fish**: Modern shell configuration with Starship integration and proper environment setup
+- **Starship**: Dracula-themed cross-shell prompt with Nerd Font symbols and powerline styling
 - **CLI Tools**: Modern alternatives (eza, bat, ripgrep, fd, fzf)
+- **Theme Integration**: Cohesive Dracula theme across all terminal components
 
 ## 🔧 Customization
 
